@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE LONG MIRROR — she is only in the glass</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#070503;font-family:"Noto Serif",Georgia,serif;overflow:hidden}
+#stage{position:relative;width:1280px;height:800px;margin:0 auto;background:#0d0906}
+canvas.gl{position:absolute;inset:0;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;color:#2b1d0e;z-index:2}
+#stage:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 62% 58% at 50% 46%,transparent 42%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.92) 100%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%,transparent 72%,rgba(0,0,0,.75))}
+.disp{font-family:"Noto Serif Display","Noto Serif",Georgia,serif;font-weight:900}
+.hand{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-weight:600}
+.lab{font-size:11.5px;font-weight:800;letter-spacing:.26em;color:#5f4515;text-transform:uppercase}
+.paper{position:absolute;background:linear-gradient(165deg,#e3d0a4,#cdb27e 70%,#b89a62);border:1px solid #a8843c;box-shadow:0 14px 30px rgba(0,0,0,.75),inset 0 0 40px rgba(140,100,40,.25);padding:12px 16px}
+.paper:before{content:"";position:absolute;inset:5px;border:1px solid rgba(122,90,30,.55);pointer-events:none}
+.pin{position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#8a6d1c 75%);box-shadow:0 3px 5px rgba(0,0,0,.6);z-index:3}
+.plate{background:linear-gradient(180deg,#d9b45c,#a87f2c 55%,#8a651f);color:#241703;border:1px solid #5c430f;box-shadow:inset 0 1px 0 #ffe9a8,inset 0 -2px 4px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.5);text-align:center;padding:5px 10px}
+.title{left:18px;top:16px;width:378px;transform:rotate(-.6deg)}
+.title h1{font-size:44px;line-height:.95;letter-spacing:.04em;color:#2b1d0e;text-transform:uppercase}
+.title h1 span{color:#7d1620}
+.rule{height:0;border-top:2.5px solid #7a5a1e;border-bottom:1px solid #7a5a1e;padding-top:2px;margin:7px 0}
+.thesis{font-size:23px;font-weight:900;line-height:1.08;color:#2b1d0e}
+.thesis span{color:#7d1620}
+.sub{font-size:15.5px;margin-top:5px;color:#5a431c}
+.notes{left:18px;top:272px;width:286px;transform:rotate(.5deg)}
+.notes .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4.5px 0;border-bottom:1px dotted rgba(122,90,30,.6);font-size:16px}
+.notes .row:last-child{border-bottom:0}
+.notes .ink{font-weight:900;color:#7d1620;white-space:nowrap}
+.notes .tickmark{color:#7d1620;font-weight:900;margin-right:6px}
+.call{right:18px;top:16px;width:336px;transform:rotate(.7deg)}
+.call h2{font-size:27px;line-height:1.05;color:#2b1d0e}
+.opt{display:flex;gap:11px;margin-top:10px;padding:9px 11px;background:rgba(255,252,240,.5);border:1px solid rgba(122,90,30,.65);box-shadow:2px 3px 0 rgba(90,64,20,.35)}
+.opt.sel{border:2px solid #7d1620;background:rgba(125,22,32,.07)}
+.seal{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#f6ecd2;background:radial-gradient(circle at 38% 32%,#b03040,#7d1620 65%,#4d0d14);box-shadow:inset 0 0 0 2.5px rgba(246,236,210,.35),0 3px 6px rgba(0,0,0,.45)}
+.opt h3{font-size:21px;line-height:1.02;color:#2b1d0e;text-transform:uppercase;letter-spacing:.03em}
+.opt p{font-size:15.5px;line-height:1.22;color:#4a3512;margin-top:3px}
+.opt p b{color:#2b1d0e}.opt p .bad{color:#7d1620;font-weight:900}
+.runner{left:414px;top:16px;width:442px;padding:9px 16px 8px;transform:rotate(-.3deg)}
+.carpet{position:relative;height:34px;margin-top:6px;background:repeating-linear-gradient(90deg,#5c1016 0 26px,#6d1620 26px 52px);border-top:3px solid #c9a227;border-bottom:3px solid #c9a227;box-shadow:inset 0 6px 10px rgba(0,0,0,.65)}
+.carpet .prints{position:absolute;inset:0;color:rgba(246,236,210,.85);font-size:17px;letter-spacing:13px;padding:4px 0 0 12px;white-space:nowrap;overflow:hidden}
+.carpet .her{position:absolute;top:-4px;color:#fff;font-size:24px;text-shadow:0 0 9px #fff,2px 2px 0 #000}
+.runner .ends{display:flex;justify-content:space-between;white-space:nowrap;font-size:11.5px;font-weight:800;letter-spacing:.05em;color:#5a431c;margin-top:4px;text-transform:uppercase}
+.runner .ends b{color:#7d1620;font-size:17px}
+.speech{left:18px;bottom:158px;width:272px;transform:rotate(-1deg)}
+.speech p{font-size:19px;line-height:1.25;color:#2b1d0e}
+.speech .who{font-size:11.5px;font-weight:800;letter-spacing:.24em;color:#7a5a1e;margin-top:6px;text-transform:uppercase}
+.world{position:absolute;font-size:16px;font-weight:800;font-style:italic;color:#f6ecd2;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
+.world small{display:block;font-size:11.5px;color:#e8c96a;letter-spacing:.2em;text-transform:uppercase}
+.tag{position:absolute;background:#f6ecd2;color:#2b1d0e;border:1px solid #a8843c;box-shadow:0 8px 18px rgba(0,0,0,.6);padding:5px 12px 6px;transform:rotate(-1.2deg)}
+.tag:before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2b1d0e;box-shadow:inset 0 0 0 2px #c9a227}
+.tag .t1{font-weight:900;letter-spacing:.08em;margin-left:12px}
+.tag small{display:block;font-size:11px;letter-spacing:.18em;color:#7d1620;text-transform:uppercase;margin-left:12px;font-weight:800}
+.tray{position:absolute;left:54%;transform:translateX(-50%);bottom:38px;width:760px;display:flex;gap:6px;align-items:stretch;padding:12px 18px 10px;background:linear-gradient(180deg,#4a2f16,#2e1c0c 70%,#201305);border:2px solid #17100a;box-shadow:0 16px 34px rgba(0,0,0,.8),inset 0 2px 0 rgba(255,220,150,.35)}
+.tray:before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,162,39,.5);pointer-events:none}
+.obj{flex:1;text-align:center;color:#f0e2c0;position:relative;padding-top:2px}
+.obj .ico{height:52px;display:flex;align-items:flex-end;justify-content:center}
+.obj .v{font-family:"Noto Serif Display",serif;font-size:27px;font-weight:900;line-height:1;color:#fff}
+.obj .v small{font-size:14px;color:#d8c9a3}
+.obj .v.warn{color:#ff9a8e}.obj .v.good{color:#b7e6c4}
+.obj .cap{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#c9a86a;margin-top:2px}
+.obj+.obj{border-left:1px dotted rgba(201,162,39,.45)}
+.strip{position:absolute;left:0;right:0;bottom:0;height:27px;display:flex;align-items:center;justify-content:center;gap:20px;background:linear-gradient(180deg,#2e1c0c,#17100a);border-top:2px solid #7a5a1e;font-size:13.5px;font-weight:800;letter-spacing:.16em;color:#d8c9a3;text-transform:uppercase}
+.strip b{color:#e8c96a;font-size:16px}
+.plaque{position:absolute;left:46.5%;top:40px;transform:translateX(-50%) rotate(-1.4deg);width:438px;padding:11px 18px 10px}
+.plaque:before,.plaque:after{content:"";position:absolute;top:-34px;width:3px;height:36px;background:repeating-linear-gradient(180deg,#c9a227 0 5px,#6d5510 5px 10px)}
+.plaque:before{left:52px}.plaque:after{right:52px}
+.plaque .p1{font-family:"Noto Serif Display",serif;font-size:34px;white-space:nowrap;font-weight:900;line-height:1;letter-spacing:.03em;text-transform:uppercase}
+.plaque .p2{font-size:15px;font-style:italic;font-weight:700;margin-top:4px}
+.book{position:absolute;inset:0;background:linear-gradient(90deg,#8a6f42,#c9ae76 12%,#dcc491 50%,#c3a26c 88%,#7d6238);color:#241708;box-shadow:inset 0 0 180px rgba(20,10,0,.75)}
+.book:before{content:"";position:absolute;left:50%;top:0;bottom:27px;width:3px;background:linear-gradient(90deg,transparent,rgba(90,64,20,.55),transparent)}
+.book .head{height:62px;display:flex;align-items:center;gap:24px;padding:0 26px;border-bottom:3px double #7a5a1e}
+.book .head h1{font-family:"Noto Serif Display",serif;font-size:30px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.book .head h1 span{color:#7d1620}
+.book .head .totals{margin-left:auto;font-size:16px;font-style:italic;color:#5a431c;white-space:nowrap}
+.book .head .totals b{color:#7d1620;font-size:19px}
+.page{background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(122,90,30,.22) 27px 28px);border-left:2px solid rgba(125,22,32,.5);padding:12px 14px 12px 28px;min-width:0;position:relative}
+.cabinet{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.pigeon{height:54px;background:linear-gradient(180deg,#3a2612,#241703);border:2px solid #17100a;box-shadow:inset 0 3px 7px #000;text-align:center;padding-top:3px;color:#f0e2c0;position:relative}
+.pigeon .n{font-family:"Noto Serif Display",serif;font-size:18px;font-weight:900;line-height:1}
+.pigeon .s{font-size:8.5px;font-weight:800;letter-spacing:.03em;color:#c9a86a;text-transform:uppercase}
+.pigeon .keyico{font-size:15px;color:#e8c96a;line-height:1}
+.pigeon.done{background:linear-gradient(180deg,#4a3a1c,#2e2110)}
+.pigeon.awake{outline:2px solid #7d1620;outline-offset:-2px}
+.pigeon.sel{background:linear-gradient(180deg,#7d1620,#4d0d14);box-shadow:inset 0 0 0 2px #e8c96a,0 0 14px rgba(125,22,32,.7)}
+.pigeon.lock{opacity:.55}
+.floorrow{display:flex;padding-left:9px;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dotted rgba(122,90,30,.6);white-space:nowrap}
+.floorrow .fn{font-family:"DejaVu Serif",Georgia,serif;font-weight:900;font-size:18px;padding-left:4px;letter-spacing:.02em}
+.floorrow .fs{color:#5a431c;font-size:15px;font-style:italic}
+.stamp{display:inline-block;border:3px double #7d1620;color:#7d1620;font-weight:900;letter-spacing:.14em;text-transform:uppercase;padding:2px 10px;transform:rotate(-4deg);border-radius:3px;opacity:.92}
+.bell{display:block;text-align:center;font-family:"Noto Serif Display",serif;font-size:24px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:10px 0 9px}
+.fit{display:flex;justify-content:space-between;gap:8px;padding:8px 11px;border:1px solid rgba(122,90,30,.65);margin-top:8px;background:rgba(255,252,240,.45)}
+.fit.sel{border:2px solid #7d1620;background:rgba(125,22,32,.06)}
+.fit h4{font-size:18px;line-height:1.05;text-transform:uppercase;letter-spacing:.03em}
+.fit p{font-size:14.5px;line-height:1.2;color:#5a431c;font-style:italic}
+.price{font-family:"Noto Serif Display",serif;font-size:21px;font-weight:900;color:#7d1620;white-space:nowrap}
+.grade{font-family:"Noto Serif Display",serif;font-size:78px;font-weight:900;line-height:.85;color:#7d1620;border:5px double #7d1620;border-radius:6px;padding:6px 14px 12px;transform:rotate(-5deg);background:rgba(125,22,32,.05)}
+.photo{position:relative;background:#fbf6e6;padding:10px 10px 34px;box-shadow:0 12px 26px rgba(60,40,0,.4);transform:rotate(.6deg)}
+.photo .cap{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-style:italic;font-size:15px;color:#5a431c}
+.tape{position:absolute;width:96px;height:24px;background:rgba(232,201,106,.55);box-shadow:0 2px 5px rgba(0,0,0,.25);z-index:4}
+.ledger .row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dotted rgba(122,90,30,.6);white-space:nowrap;font-size:17px}
+.ledger .row.total{border-top:2.5px solid #7a5a1e;border-bottom:0;font-weight:900;font-size:19px}
+</style>
+</style></head>
+<body><div id="stage"><div class="hud" id="hud"></div></div>
+<script src="vendor/three.min.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),SHOT=Q.get('shot')||'cover';
+const stage=document.getElementById('stage'),hud=document.getElementById('hud');
+const state={dist:21,crack:6,composure:78,arms:61,torch:43,blind:0,watching:true,px:0,pz:0,run:false};
+if(SHOT==='payoff')Object.assign(state,{dist:9,crack:12,composure:71,arms:44,torch:38,blind:.4});
+/* ---------- mirror reflection: brighter corridor, tenant ONLY here ---------- */
+function mirrorTexture(mode){
+ const c=document.createElement('canvas');c.width=640;c.height=1280;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,1280);g.addColorStop(0,'#4d5c60');g.addColorStop(.5,'#93a29c');g.addColorStop(1,'#39464a');
+ x.fillStyle=g;x.fillRect(0,0,640,1280);
+ // reflected walls (pale green) + ceiling + far end
+ x.fillStyle='#5d6d63';x.beginPath();x.moveTo(0,0);x.lineTo(185,330);x.lineTo(185,880);x.lineTo(0,1280);x.fill();
+ x.fillStyle='#4c5c53';x.beginPath();x.moveTo(640,0);x.lineTo(455,330);x.lineTo(455,880);x.lineTo(640,1280);x.fill();
+ x.fillStyle='#77837c';x.beginPath();x.moveTo(0,0);x.lineTo(640,0);x.lineTo(455,330);x.lineTo(185,330);x.fill();
+ x.fillStyle='#8b968e';x.fillRect(185,330,270,550);
+ // far window glow
+ const wg=x.createRadialGradient(320,500,10,320,500,190);wg.addColorStop(0,'rgba(255,252,230,.38)');wg.addColorStop(1,'rgba(255,252,230,0)');
+ x.fillStyle=wg;x.fillRect(120,300,400,420);
+ x.fillStyle='#9fb2b5';x.fillRect(262,392,116,210);x.strokeStyle='#5d4a30';x.lineWidth=8;x.strokeRect(262,392,116,210);
+ x.beginPath();x.moveTo(320,392);x.lineTo(320,602);x.moveTo(262,497);x.lineTo(378,497);x.stroke();
+ // carpet runner converging, gold borders, diamond pattern
+ x.fillStyle='#8e2430';x.beginPath();x.moveTo(185,880);x.lineTo(455,880);x.lineTo(640,1280);x.lineTo(0,1280);x.fill();
+ x.strokeStyle='#e8c65a';x.lineWidth=7;x.beginPath();x.moveTo(205,880);x.lineTo(52,1280);x.moveTo(435,880);x.lineTo(588,1280);x.stroke();
+ x.fillStyle='rgba(232,198,90,.55)';
+ for(let i=0;i<4;i++){const y=930+i*92,w=26+i*15;x.save();x.translate(320,y);x.rotate(Math.PI/4);x.fillRect(-w/2,-w/2,w,w);x.restore();}
+ // floor boards either side
+ x.fillStyle='#7a5c3d';x.beginPath();x.moveTo(0,1280);x.lineTo(185,880);x.lineTo(205,880);x.lineTo(52,1280);x.fill();
+ x.beginPath();x.moveTo(640,1280);x.lineTo(455,880);x.lineTo(435,880);x.lineTo(588,1280);x.fill();
+ // skirting + picture rail lines
+ x.strokeStyle='#4c3a26';x.lineWidth=10;x.beginPath();x.moveTo(0,1130);x.lineTo(185,880);x.moveTo(640,1130);x.lineTo(455,880);x.stroke();
+ x.strokeStyle='rgba(201,162,39,.8)';x.lineWidth=5;x.beginPath();x.moveTo(0,240);x.lineTo(185,410);x.moveTo(640,240);x.lineTo(455,410);x.stroke();
+ // mirrored doors both sides, shrinking, with panels + knobs + number plates
+ const door=(dx,dy,w,h,flip)=>{
+  x.fillStyle='#c9a227';x.fillRect(dx-7,dy-7,w+14,h+14);
+  x.fillStyle='#6d4a2a';x.fillRect(dx,dy,w,h);
+  x.fillStyle='#59391f';x.fillRect(dx+w*.16,dy+h*.09,w*.68,h*.36);x.fillRect(dx+w*.16,dy+h*.55,w*.68,h*.34);
+  x.strokeStyle='rgba(232,198,90,.65)';x.lineWidth=3;
+  x.strokeRect(dx+w*.16,dy+h*.09,w*.68,h*.36);x.strokeRect(dx+w*.16,dy+h*.55,w*.68,h*.34);
+  x.fillStyle='#ffe9a8';x.fillRect(dx+w*.3,dy-30,w*.4,20);
+  x.fillStyle='#e8c65a';x.beginPath();x.arc(dx+(flip?w*.14:w*.86),dy+h*.52,Math.max(4,w*.07),0,7);x.fill();};
+ door(26,430,118,520,false);door(496,430,118,520,true);
+ door(140,500,74,380,false);door(426,500,74,380,true);
+ door(196,548,44,300,false);door(400,548,44,300,true);
+ // picture frames between doors
+ const pic=(px,py,w,h)=>{x.fillStyle='#8a6d1c';x.fillRect(px,py,w,h);x.fillStyle='#31456b';x.fillRect(px+7,py+7,w-14,h-14);
+  x.fillStyle='#e9e4d8';x.beginPath();x.ellipse(px+w/2,py+h*.42,w*.18,h*.2,0,0,7);x.fill();
+  x.fillStyle='#1c2436';x.beginPath();x.moveTo(px+w*.22,py+h-8);x.quadraticCurveTo(px+w/2,py+h*.52,px+w*.78,py+h-8);x.fill();};
+ pic(52,250,86,120);pic(502,250,86,120);pic(158,392,52,74);pic(430,392,52,74);
+ // wall lamps: shade + glow
+ const lamp=(lx,ly,s)=>{const lg=x.createRadialGradient(lx,ly,4,lx,ly,95*s);
+  lg.addColorStop(0,'rgba(255,214,140,.42)');lg.addColorStop(1,'rgba(255,214,140,0)');
+  x.fillStyle=lg;x.fillRect(lx-100*s,ly-100*s,200*s,200*s);
+  x.fillStyle='#c9a86a';x.beginPath();x.moveTo(lx-34*s,ly+16*s);x.lineTo(lx-16*s,ly-26*s);x.lineTo(lx+16*s,ly-26*s);x.lineTo(lx+34*s,ly+16*s);x.fill();
+  x.fillStyle='#8a6d1c';x.fillRect(lx-3*s,ly+16*s,6*s,26*s);};
+ lamp(96,360,1);lamp(544,360,1);lamp(196,452,.68);lamp(444,452,.68);lamp(252,512,.45);lamp(388,512,.45);
+ /* THE TENANT — CLOSE to the glass: face at the porter's shoulder */
+ x.save();x.translate(-168,-228);x.scale(1.54,1.54);
+ const cx=mode==='payoff'?300:315,headY=mode==='payoff'?238:268,shY=headY+118;
+ // gown: A-line with folds, gradient sheen
+ const gg=x.createLinearGradient(cx-130,0,cx+130,0);
+ gg.addColorStop(0,'#05060a');gg.addColorStop(.42,'#23242e');gg.addColorStop(.55,'#34363f');gg.addColorStop(.7,'#14151d');gg.addColorStop(1,'#030408');
+ x.fillStyle=gg;x.beginPath();
+ x.moveTo(cx-150,1280);x.quadraticCurveTo(cx-128,shY+430,cx-72,shY+150);
+ x.quadraticCurveTo(cx-58,shY+40,cx-34,shY);x.quadraticCurveTo(cx,shY-26,cx+34,shY);
+ x.quadraticCurveTo(cx+58,shY+40,cx+74,shY+160);x.quadraticCurveTo(cx+132,shY+450,cx+156,1280);
+ x.closePath();x.fill();
+ x.strokeStyle='rgba(190,205,220,.28)';x.lineWidth=4;
+ for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(cx+i*22,shY+170);
+  x.quadraticCurveTo(cx+i*44,shY+560,cx+i*62,1276);x.stroke();}
+ // hem shadow pool
+ x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(cx,1262,180,26,0,0,7);x.fill();
+ // long left arm hanging, long fingers
+ x.strokeStyle='#0b0c12';x.lineCap='round';x.lineWidth=40;
+ x.beginPath();x.moveTo(cx-52,shY+56);x.quadraticCurveTo(cx-128,shY+250,cx-118,shY+470);x.stroke();
+ x.strokeStyle='#e9e4d8';x.lineWidth=11;
+ for(let i=0;i<5;i++){x.beginPath();x.moveTo(cx-136+i*10,shY+492);
+  x.quadraticCurveTo(cx-142+i*11,shY+552,cx-138+i*12,shY+596-Math.abs(i-2)*14);x.stroke();}
+ x.fillStyle='#e9e4d8';x.beginPath();x.ellipse(cx-118,shY+486,24,34,.15,0,7);x.fill();
+ // right arm reaching to the glass
+ const handX=mode==='payoff'?424:452,handY=mode==='payoff'?478:520;
+ x.strokeStyle='#0b0c12';x.lineWidth=40;
+ x.beginPath();x.moveTo(cx+52,shY+56);x.quadraticCurveTo(cx+150,shY+120,handX-16,handY+34);x.stroke();
+ // pale elongated face, one side lost in shadow
+ const fg=x.createLinearGradient(cx-48,0,cx+48,0);
+ fg.addColorStop(0,'#e8e0cc');fg.addColorStop(.55,'#cfc6ae');fg.addColorStop(1,'#5c5a55');
+ x.fillStyle=fg;x.beginPath();
+ x.moveTo(cx-52,headY-62);x.quadraticCurveTo(cx,headY-86,cx+52,headY-62);
+ x.quadraticCurveTo(cx+56,headY+8,cx+34,headY+66);
+ x.quadraticCurveTo(cx+14,headY+104,cx-4,headY+108);
+ x.quadraticCurveTo(cx-30,headY+96,cx-44,headY+50);
+ x.quadraticCurveTo(cx-58,headY-4,cx-52,headY-62);x.fill();
+ // sunken cheek + jaw shading, long neck shadow
+ x.fillStyle='rgba(70,72,80,.4)';x.beginPath();x.ellipse(cx-24,headY+34,13,30,.25,0,7);x.fill();
+ x.fillStyle='rgba(40,42,50,.55)';x.beginPath();x.ellipse(cx+2,headY+104,20,26,0,0,7);x.fill();
+ // nose: thin shadow ridge, no cartoon features
+ x.strokeStyle='rgba(90,86,74,.75)';x.lineWidth=4;x.lineCap='round';
+ x.beginPath();x.moveTo(cx-2,headY+8);x.quadraticCurveTo(cx+3,headY+34,cx-3,headY+46);x.stroke();
+ // hair: crown + long curtains to waist
+ x.fillStyle='#08090f';
+ x.beginPath();x.ellipse(cx,headY-42,54,42,0,Math.PI,0);x.fill();
+ x.beginPath();x.moveTo(cx-54,headY-44);x.quadraticCurveTo(cx-72,headY+190,cx-58,shY+330);
+ x.quadraticCurveTo(cx-38,shY+200,cx-40,headY+30);x.closePath();x.fill();
+ x.beginPath();x.moveTo(cx+54,headY-44);x.quadraticCurveTo(cx+72,headY+190,cx+58,shY+330);
+ x.quadraticCurveTo(cx+38,shY+200,cx+40,headY+30);x.closePath();x.fill();
+ x.strokeStyle='rgba(150,165,185,.35)';x.lineWidth=3;
+ for(let i=0;i<4;i++){x.beginPath();x.moveTo(cx-48+i*7,headY-30);x.quadraticCurveTo(cx-56+i*6,headY+180,cx-48+i*5,shY+300);x.stroke();
+  x.beginPath();x.moveTo(cx+48-i*7,headY-30);x.quadraticCurveTo(cx+56-i*6,headY+180,cx+48-i*5,shY+300);x.stroke();}
+ // dark eye sockets under a brow shadow; mouth only a thin closed slit
+ x.fillStyle='rgba(18,18,24,.85)';
+ x.beginPath();x.ellipse(cx-22,headY-6,21,15,-.18,0,7);x.ellipse(cx+21,headY-6,18,13,.18,0,7);x.fill();
+ x.fillStyle='#020308';
+ x.beginPath();x.ellipse(cx-22,headY+2,13,17,-.1,0,7);x.ellipse(cx+20,headY+2,11,15,.1,0,7);x.fill();
+ x.fillStyle='rgba(120,128,140,.35)';
+ x.beginPath();x.ellipse(cx-18,headY+17,12,5,0,0,7);x.ellipse(cx+16,headY+16,10,4.5,0,0,7);x.fill();
+ x.strokeStyle='rgba(24,20,20,.9)';x.lineWidth=4.5;
+ x.beginPath();x.moveTo(cx-16,headY+76);x.quadraticCurveTo(cx,headY+81,cx+14,headY+75);x.stroke();
+ // hair curtain falling ACROSS the right half of her face
+ x.fillStyle='#07080e';
+ x.beginPath();x.moveTo(cx+24,headY-80);x.quadraticCurveTo(cx+64,headY-44,cx+56,headY+90);
+ x.quadraticCurveTo(cx+50,headY+210,cx+58,shY+300);x.quadraticCurveTo(cx+38,shY+180,cx+38,headY+60);
+ x.quadraticCurveTo(cx+36,headY-10,cx+32,headY-56);x.quadraticCurveTo(cx+28,headY-72,cx+24,headY-80);x.fill();
+ x.strokeStyle='rgba(150,165,185,.3)';x.lineWidth=3;
+ for(let i=0;i<5;i++){x.beginPath();x.moveTo(cx+32+i*6,headY-62);
+  x.quadraticCurveTo(cx+30+i*5,headY+90,cx+36+i*4,shY+270);x.stroke();}
+ // hand on the glass (payoff: big, unmistakable, fingers splayed)
+ const hs=mode==='payoff'?1.75:1.05;
+ x.save();x.translate(handX,handY);x.rotate(-.18);x.scale(hs,hs);
+ const fing=[[-34,-78,15],[-15,-102,16],[6,-108,16],[26,-94,15],[44,-38,14]];
+ x.lineCap='round';
+ x.strokeStyle='rgba(28,30,40,.92)';                              // dark outline pass
+ fing.forEach(f=>{x.lineWidth=f[2]+7;x.beginPath();
+  x.moveTo(f[0]*.72,-16);x.quadraticCurveTo(f[0],f[1]*.55,f[0]*1.18,f[1]);x.stroke();});
+ x.fillStyle='rgba(28,30,40,.92)';
+ x.beginPath();x.ellipse(0,16,39,49,0,0,7);x.fill();
+ x.strokeStyle='rgba(228,220,202,.94)';                           // pale hand pass
+ fing.forEach(f=>{x.lineWidth=f[2];x.beginPath();
+  x.moveTo(f[0]*.72,-16);x.quadraticCurveTo(f[0],f[1]*.55,f[0]*1.18,f[1]);x.stroke();});
+ x.fillStyle='rgba(228,220,202,.94)';
+ x.beginPath();x.ellipse(0,16,34,44,0,0,7);x.fill();           // palm
+ x.fillStyle='rgba(120,130,145,.5)';                          // knuckle shading
+ fing.forEach(f=>{x.beginPath();x.ellipse(f[0]*.8,-22,6,8,0,0,7);x.fill();});
+ x.restore();
+ // HER BREATH fogs the glass from inside, around face and hand
+ const breath=(bx,by,r,a)=>{const bg=x.createRadialGradient(bx,by,4,bx,by,r);
+  bg.addColorStop(0,`rgba(235,242,240,${a})`);bg.addColorStop(.65,`rgba(220,232,230,${a*.45})`);bg.addColorStop(1,'rgba(220,232,230,0)');
+  x.fillStyle=bg;x.beginPath();x.ellipse(bx,by,r,r*.78,.2,0,7);x.fill();};
+ breath(cx-6,headY+78,126,.78);breath(handX-8,handY-24,mode==='payoff'?158:112,.8);
+ breath(cx+70,shY+190,150,.28);
+ // condensation drips running down through the fog
+ x.strokeStyle='rgba(240,248,246,.5)';x.lineCap='round';
+ for(let i=0;i<14;i++){const dx=cx-120+i*19+(i%3)*7,dy=headY+120+(i%4)*46;
+  x.lineWidth=2.4;x.beginPath();x.moveTo(dx,dy);x.lineTo(dx+2,dy+44+(i%3)*26);x.stroke();
+  x.fillStyle='rgba(240,248,246,.65)';x.beginPath();x.arc(dx+2,dy+48+(i%3)*26,3.2,0,7);x.fill();}
+ // wiped handprint IN the condensation beside her hand — clear streaks in fog
+ x.save();x.translate(handX-(mode==='payoff'?118:88),handY+88);x.rotate(.22);x.scale(1.08,1.08);
+ x.strokeStyle='rgba(28,34,38,.78)';x.lineCap='round';
+ [[-30,-70],[-12,-92],[8,-96],[26,-84],[40,-34]].forEach(f=>{x.lineWidth=13;
+  x.beginPath();x.moveTo(f[0]*.7,-12);x.quadraticCurveTo(f[0],f[1]*.55,f[0]*1.15,f[1]);x.stroke();});
+ x.fillStyle='rgba(28,34,38,.78)';x.beginPath();x.ellipse(0,14,31,41,0,0,7);x.fill();x.restore();
+ x.restore();
+ // grime + fog blotches over the whole reflection, wiped arc where she presses
+ for(let i=0;i<26;i++){const gx=(i*173)%640,gy=(i*291)%1280,gr=44+(i%5)*30;
+  const gg2=x.createRadialGradient(gx,gy,2,gx,gy,gr);
+  gg2.addColorStop(0,`rgba(215,228,224,${.09+(i%4)*.05})`);gg2.addColorStop(1,'rgba(215,228,224,0)');
+  x.fillStyle=gg2;x.fillRect(gx-gr,gy-gr,gr*2,gr*2);}
+ x.strokeStyle='rgba(10,14,16,.35)';x.lineWidth=46;
+ x.beginPath();x.arc(320,640,470,0,7);x.stroke();
+ // cracks: cover = small corner crack; payoff = radiating from the hand
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const crack=(ox,oy,n,len)=>{x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2.1;
+  for(let i=0;i<n;i++){let px=ox,py=oy;const a=(i/n)*Math.PI*2+rnd()*.5;
+   x.beginPath();x.moveTo(px,py);
+   for(let s=0;s<5;s++){px+=Math.cos(a+(rnd()-.5)*.7)*(len*(.5+rnd()*.7));
+    py+=Math.sin(a+(rnd()-.5)*.7)*(len*(.5+rnd()*.7));x.lineTo(px,py);}x.stroke();}
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.8;
+  [46,92,150].forEach(r=>{x.beginPath();x.arc(ox,oy,r,rnd()*2,rnd()*2+3.6);x.stroke();});};
+ if(mode==='payoff')crack(handX*1.54-168,handY*1.54-228,30,58);else crack(596,64,9,30);
+ // glass sheen diagonal
+ x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=34;
+ x.beginPath();x.moveTo(30,1280);x.lineTo(430,0);x.stroke();
+ x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=14;
+ x.beginPath();x.moveTo(150,1280);x.lineTo(540,0);x.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
+/* ---------- Three.js corridor + porter carrying the mirror ---------- */
+const M=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,flatShading:true});
+const E=(c,i=1)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.5});
+function box(w,h,d,mat,x=0,y=0,z=0,ry=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=ry;return o}
+function limb(a,b,r,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r,d.length(),10),mat);
+ o.position.copy(A).addScaledVector(d,.5);
+ o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+function plateTexture(txt,bg='#f3e9d2',fg='#241a0c',w=256,h=96,fs=52){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#8a6d1c';x.lineWidth=8;x.strokeRect(4,4,w-8,h-8);
+ x.fillStyle=fg;x.font=`900 ${fs}px "Noto Sans Condensed",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+ x.fillText(txt,w/2,h/2+2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+let carry,porter,mirrorG,torchLight,cone,dust;
+function buildScene(){
+ const dawn=SHOT==='grade',payoff=SHOT==='payoff';
+ const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(1280,800);ren.shadowMap.enabled=true;
+ ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;
+ ren.toneMappingExposure=dawn?.95:.9;
+ ren.domElement.className='gl';stage.insertBefore(ren.domElement,hud);
+ const sc=new THREE.Scene();
+ sc.background=new THREE.Color(dawn?0x2a1e14:0x070b16);
+ sc.fog=new THREE.Fog(dawn?0x3a2818:0x070b16,15,44);
+ const cam=new THREE.PerspectiveCamera(46,1280/800,.1,100);
+ cam.position.set(payoff?1.55:2.3,payoff?2.65:2.95,payoff?8.3:10.3);
+ cam.lookAt(-.35,2.35,-5);
+ sc.add(new THREE.HemisphereLight(dawn?0xffd9ae:0x5d7488,0x0d0805,dawn?.42:.3));
+ const moon=new THREE.DirectionalLight(dawn?0xffc98a:0x8fa8c4,dawn?.85:.42);
+ moon.position.set(dawn?5:-4,9,-18);moon.castShadow=true;
+ moon.shadow.mapSize.set(2048,2048);
+ Object.assign(moon.shadow.camera,{left:-14,right:14,top:14,bottom:-14});sc.add(moon);
+ const fill=new THREE.PointLight(0xffc98a,13,16,1.8);fill.position.set(2.5,4.4,7);sc.add(fill);
+ // floor boards + red runner, gold borders, diamonds
+ const floor=box(11,.18,52,M(0x4a3421),0,-.09,-16);floor.receiveShadow=true;sc.add(floor);
+ for(let i=0;i<26;i++)sc.add(box(11,.02,.07,M(0x38261a),0,.012,8-i*1.9));
+ const runner=box(3.4,.05,50,M(0x7c1f28),0,.03,-16);runner.receiveShadow=true;sc.add(runner);
+ sc.add(box(.14,.06,50,M(0xc9a227,.5,.5),-1.78,.035,-16),box(.14,.06,50,M(0xc9a227,.5,.5),1.78,.035,-16));
+ for(let i=0;i<12;i++){const d=box(1.15,.065,1.15,M(0x9a2c36),0,.045,5-i*3.6);d.rotation.y=Math.PI/4;sc.add(d)}
+ // walls, wainscot, skirting, cornice, pilasters, ceiling beams + hanging lamps
+ [-5.4,5.4].forEach(x=>{const w=box(.35,7.4,52,M(0x2e4038),x,3.7,-16);w.receiveShadow=true;sc.add(w);
+  sc.add(box(.42,1.7,52,M(0x3d2a1a),x*.985,.85,-16));
+  sc.add(box(.5,.34,52,M(0x241812),x*.98,.17,-16));                    // skirting
+  sc.add(box(.46,.22,52,M(0xc9a227,.55,.4),x*.98,5.65,-16));
+  sc.add(box(.46,.3,52,M(0x241812),x*.98,7.15,-16));
+  for(let i=0;i<8;i++)sc.add(box(.5,7.4,.55,M(0x36493f),x*.975,3.7,5.5-i*6.2));});
+ sc.add(box(11.4,.35,52,M(0x1c2436),0,7.55,-16));
+ for(let i=0;i<9;i++)sc.add(box(11.2,.34,.5,M(0x2c1e12),0,7.25,6-i*5.4));
+ for(let i=0;i<5;i++){const z=2-i*7.5,g=new THREE.Group();
+  g.add(box(.07,1.1,.07,M(0x8a6d1c,.4,.7),0,6.7,0));
+  const shade=new THREE.Mesh(new THREE.ConeGeometry(.62,.55,12,1,true),E(0x8a6a3a,.32));
+  shade.position.y=6.05;g.add(shade);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),E(0xc9a86a,.55));bulb.position.y=5.92;g.add(bulb);
+  const pl=new THREE.PointLight(0xffb84d,2.4,8,1.9);pl.position.y=5.8;g.add(pl);
+  g.position.set(0,0,z);sc.add(g);}
+ // doors both sides: frame, panels, knob, number plate, sconce; picture frames between
+ const doorM=M(0x5d3d22),frameM=M(0xc9a227,.5,.5);
+ const portrait=plateTexture('',' #31456b'.trim(),'#e9e4d8',128,168,10);
+ for(let i=0;i<7;i++){const z=3.5-i*6.2;[-1,1].forEach(s=>{
+   const x=s*5.14,g=new THREE.Group();
+   g.add(box(.16,4.3,2.05,frameM,0,2.15,0));g.add(box(.2,4.05,1.8,doorM,0,2.05,0));
+   g.add(box(.24,1.5,1.35,M(0x4c3018),0,3.05,0));g.add(box(.24,1.25,1.35,M(0x4c3018),0,1.05,0));
+   const knob=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),M(0xe8c65a,.3,.8));
+   knob.position.set(-s*.18,2.05,.68);g.add(knob);
+   const num=String(414-i-(s>0?1:0));
+   const plate=new THREE.Mesh(new THREE.PlaneGeometry(.78,.3),
+     new THREE.MeshBasicMaterial({map:plateTexture(num,'#f3e9d2','#241a0c',192,72,46)}));
+   plate.position.set(-s*.16,4.62,0);plate.rotation.y=s>0?-Math.PI/2:Math.PI/2;g.add(plate);
+   const sc1=new THREE.Mesh(new THREE.ConeGeometry(.3,.42,10),E(0x9a7434,.42));
+   sc1.position.set(-s*.55,5.05,1.55);g.add(sc1);
+   const pl=new THREE.PointLight(0xffa64d,1.8,6.5,1.9);pl.position.set(-s*.8,5.0,1.55);g.add(pl);
+   // gilt picture frame on the pier between doors
+   const pic=new THREE.Group();
+   pic.add(box(.14,1.7,1.15,M(0x8a6d1c,.4,.7),0,0,0));
+   const cv=new THREE.Mesh(new THREE.PlaneGeometry(.92,1.46),
+     new THREE.MeshBasicMaterial({map:portrait}));
+   cv.position.x=-s*.09;cv.rotation.y=s>0?-Math.PI/2:Math.PI/2;pic.add(cv);
+   pic.position.set(-s*.06,3.6,-3.1);g.add(pic);
+   g.position.set(x,0,z);sc.add(g);});}
+ // end window (moon / dawn) + stair door (green exit / dawn shaft)
+ const win=new THREE.Group();
+ win.add(box(4.6,5.6,.3,M(0x2c1e12),0,3.4,0));
+ win.add(box(4.0,5.0,.36,E(dawn?0xc98a4d:0x54687c,dawn?.95:.42),0,3.4,0));
+ for(let i=-1;i<=1;i++)win.add(box(.16,5.0,.42,M(0x2c1e12),i*1.32,3.4,0));
+ win.add(box(4.0,.16,.42,M(0x2c1e12),0,3.4,0));
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(.62,24),E(dawn?0xffe9b0:0xaebfcc,dawn?1.2:.8));
+ disc.position.set(-1.0,dawn?2.2:4.9,.25);win.add(disc);
+ win.position.set(-1.6,0,-30);sc.add(win);
+ const stair=new THREE.Group();
+ stair.add(box(2.3,4.5,.3,frameM,0,2.25,0));
+ stair.add(box(2.0,4.25,.36,M(dawn?0xffd9a0:0x1d5c3a),0,2.15,0));
+ if(dawn)stair.children[1].material=E(0xffc98a,1.55);
+ stair.add(box(1.5,.5,.42,E(dawn?0xffe2ae:0x7ee2a0,1.4),0,4.85,0));
+ stair.position.set(dawn?4.7:3.4,0,dawn?-15:-29.6);if(dawn){stair.rotation.y=-.55;stair.scale.set(1.35,1.35,1.35);}sc.add(stair);
+ const exitLight=new THREE.PointLight(dawn?0xffc98a:0x7ee2a0,dawn?42:10,15,1.6);
+ exitLight.position.set(dawn?4.2:3.4,4.2,dawn?-12:-26.5);sc.add(exitLight);
+ if(dawn){const shaft=new THREE.Mesh(new THREE.ConeGeometry(2.9,17,20,1,true),
+   new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));
+  shaft.position.set(3.0,2.3,-8);shaft.rotation.x=Math.PI/2-.1;shaft.rotation.z=.16;sc.add(shaft);
+  const dawnDoor=new THREE.Group();                       // open stair door, dawn pouring in
+  dawnDoor.add(box(.24,4.9,2.5,M(0xc9a227,.4,.7),0,2.45,0));
+  dawnDoor.add(box(.3,4.55,2.15,E(0xffd9a0,2.1),0,2.3,0));
+  dawnDoor.add(box(.34,.55,1.7,E(0xffeec4,2.2),0,5.15,0));
+  dawnDoor.position.set(5.05,0,-11.5);sc.add(dawnDoor);}
+ // luggage cart + plants (density, grounded)
+ const cart=new THREE.Group();const brass=M(0xc9a227,.35,.75);
+ cart.add(box(1.9,.14,1.05,brass,0,.55,0));
+ [[-.85,-.42],[.85,-.42],[-.85,.42],[.85,.42]].forEach(p=>{
+  cart.add(box(.09,2.5,.09,brass,p[0],1.75,p[1]));
+  const wh=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,8,18),M(0x181818));
+  wh.position.set(p[0],.3,p[1]);cart.add(wh);});
+ cart.add(box(1.95,.12,1.1,brass,0,3.02,0));cart.add(box(1.35,.85,.8,M(0x6d4a2a),-.1,1.08,0));
+ cart.add(box(1.1,.7,.68,M(0x31456b),.08,1.86,0));cart.add(box(1.38,.12,.84,M(0x3d2a1a),-.1,1.08,0));
+ cart.position.set(4.05,0,-15.5);cart.rotation.y=.35;cart.traverse(o=>{o.castShadow=true});sc.add(cart);
+ [[4.15,-5.5],[-4.2,-18],[4.2,-21.5]].forEach(p=>{const g=new THREE.Group();
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.52,.38,.95,12),M(0x8a4a30));
+  pot.position.y=.48;g.add(pot);
+  g.add(box(1.06,.14,1.06,M(0x6d3a24),0,.97,0));
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,1.15,8),M(0x4c3a26));
+  trunk.position.y=1.5;g.add(trunk);
+  // drooping palm fronds: 3 tapered segments each + leaflets
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.4,dx=Math.cos(a),dz=Math.sin(a),lift=i%2?.34:.12;
+   let px=0,py=2.05,pz=0;
+   for(let seg=0;seg<3;seg++){const nx=dx*(.5+seg*.46),nz=dz*(.5+seg*.46),
+     ny=2.05+lift+seg*.2-seg*seg*.26;
+    g.add(limb([px,py,pz],[nx,ny,nz],.11-seg*.028,M(seg%2?0x2f6b40:0x265434)));
+    const blade=new THREE.Mesh(new THREE.ConeGeometry(.2-seg*.045,.85,7),M(0x2f6b40));
+    blade.scale.set(1,1,.32);blade.position.set((px+nx)/2,ny+.02,(pz+nz)/2);
+    blade.rotation.set(dz*1.15,0,-dx*1.15);g.add(blade);
+    for(let lf=-1;lf<=1;lf+=2)g.add(limb([nx,ny,nz],
+      [nx-dz*lf*.3,ny-.24,nz+dx*lf*.3],.04,M(0x35784a)));
+    px=nx;py=ny;pz=nz;}}
+  g.traverse(o=>{o.castShadow=true});
+  g.position.set(p[0],0,p[1]);sc.add(g);});
+ // grandfather clock on the right wall, pendulum + pale dial (hotel density)
+ const clock=new THREE.Group();
+ clock.add(box(.62,4.6,1.15,M(0x3d2a1a),0,2.3,0));
+ clock.add(box(.7,.28,1.3,M(0xc9a227,.4,.7),0,4.72,0));
+ clock.add(box(.7,.3,1.3,M(0x2c1e12),0,.15,0));
+ const dial=new THREE.Mesh(new THREE.CircleGeometry(.44,24),E(0xf3e9d2,.75));
+ dial.position.set(-.33,3.95,0);dial.rotation.y=-Math.PI/2;clock.add(dial);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.44,.05,8,28),M(0xc9a227,.3,.85));
+ rim.position.copy(dial.position);rim.rotation.y=Math.PI/2;clock.add(rim);
+ clock.add(box(.06,.34,.05,M(0x241a0c),-.36,4.05,.08));
+ const hand2=box(.06,.05,.3,M(0x241a0c),-.36,3.9,-.1);clock.add(hand2);
+ clock.add(box(.08,2.2,.72,M(0x1c2436,.3,.4),-.3,1.85,0));
+ clock.add(limb([-.36,2.85,0],[-.36,1.35,.16],.035,M(0xc9a227,.3,.85)));
+ const bob=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.07,16),M(0xe8c65a,.3,.85));
+ bob.rotation.z=Math.PI/2;bob.position.set(-.36,1.22,.18);clock.add(bob);
+ clock.position.set(-4.9,0,-13.5);clock.rotation.y=Math.PI;clock.traverse(o=>{o.castShadow=true});sc.add(clock);
+ /* ===== CARRY GROUP: E. VANE 3/4, gripping BOTH mirror rails ===== */
+ carry=new THREE.Group();porter=new THREE.Group();porter.position.x=.7;carry.add(porter);
+ const skin=M(0xc79b78,.62),red=M(0x7e1622,.8),redD=M(0x57101a,.85),
+       navy=M(0x1c2a4a,.85),black=M(0x14161c,.6),gold=M(0xe8c65a,.3,.85);
+ // contact shadow grounding porter + mirror
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),
+   new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.5,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.scale.set(2.5,1.15,1);shadow.position.set(-.1,.065,.25);carry.add(shadow);
+ // legs walking BACKWARD: left leg reaching back (heel up), right leg pushing off
+ porter.add(limb([-1.78,1.62,.05],[-1.95,.92,.42],.21,navy));
+ porter.add(limb([-1.95,.92,.42],[-2.02,.22,.78],.17,navy));
+ porter.add(limb([-1.32,1.62,-.05],[-1.18,.9,-.34],.21,navy));
+ porter.add(limb([-1.18,.9,-.34],[-1.24,.18,-.62],.17,navy));
+ const shoeL=box(.34,.17,.68,black,-2.04,.14,1.02);shoeL.rotation.x=-.42;porter.add(shoeL);
+ const shoeR=box(.34,.17,.68,black,-1.26,.1,-.82);shoeR.rotation.x=.3;porter.add(shoeR);
+ // torso: jacket, chest, collar, buttons, belt, gold trim
+ const torso=box(1.14,1.52,.68,red,-1.55,2.32,0);torso.rotation.x=-.06;porter.add(torso);
+ porter.add(box(.9,1.3,.1,redD,-1.55,2.36,.33));
+ porter.add(box(.62,.3,.12,black,-1.55,3.02,.34));                    // collar
+ porter.add(box(1.18,.17,.72,gold,-1.55,1.63,0));                    // belt
+ porter.add(box(.3,.22,.08,gold,-1.55,1.63,.38));                    // buckle
+ for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),gold);
+  b.position.set(-2.02,2.3-i*.26,.4);porter.add(b);}
+ // epaulettes with fringe
+ [-2.08,-1.02].forEach(ex=>{porter.add(box(.46,.11,.52,gold,ex,3.1,.02));
+  for(let i=0;i<5;i++)porter.add(box(.05,.24,.05,gold,ex-.18+i*.09,2.94,.24));});
+ // BIG name tag, readable
+ const tag=new THREE.Mesh(new THREE.PlaneGeometry(.94,.4),
+   new THREE.MeshBasicMaterial({map:plateTexture('E. VANE','#f3e9d2','#241a0c',360,140,78)}));
+ tag.position.set(-1.56,2.84,.44);tag.rotation.z=-.02;porter.add(tag);
+ porter.add(box(.98,.44,.04,M(0x8a6d1c,.4,.7),-1.56,2.84,.41));
+ // key ring at belt, big keys
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.21,.04,8,22),gold);
+ ring.position.set(-2.14,1.42,.34);porter.add(ring);
+ for(let i=0;i<4;i++){porter.add(box(.08,.42,.045,gold,-2.27+i*.1,1.12,.36));
+  porter.add(box(.15,.08,.045,gold,-2.22+i*.1,.96,.36));}
+ // head 3/4: face, nose, moustache, ears, porter cap with badge
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.43,20,16),skin);
+ head.position.set(-1.52,3.56,.06);head.scale.set(.94,1.12,.98);porter.add(head);
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skin);
+ nose.position.set(-1.46,3.5,.44);nose.scale.set(.8,1.25,.85);porter.add(nose);
+ const chin=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),skin);
+ chin.position.set(-1.5,3.2,.3);chin.scale.set(1.15,.75,.9);porter.add(chin);
+ [-1.9,-1.14].forEach(ex=>porter.add(box(.09,.34,.14,M(0x3a2a1a,.85),ex,3.62,.18))); // sideburns
+ [-1.68,-1.38].forEach(ex=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.052,8,8),M(0x14100c,.4));
+  eye.position.set(ex,3.66,.44);porter.add(eye);
+  const brow=box(.19,.05,.05,M(0x241708,.85),ex,3.8,.44);brow.rotation.z=ex<-1.5?-.42:.42;porter.add(brow);}); // brows up in fear
+ // sweat beads on forehead + cheek, catching the lamp
+ [[-1.72,3.86,.4],[-1.58,3.9,.43],[-1.4,3.87,.42],[-1.3,3.66,.43],[-1.76,3.62,.4]].forEach(sp=>{
+  const sw=new THREE.Mesh(new THREE.SphereGeometry(.026,8,8),E(0xbccdd6,.4));
+  sw.position.set(sp[0],sp[1],sp[2]);sw.scale.set(.8,1.5,.6);porter.add(sw);});
+ const mo=box(.4,.11,.1,M(0x33241a,.9),-1.5,3.32,.45);mo.rotation.z=.04;porter.add(mo);
+ [-1.93,-1.11].forEach(ex=>{const ear=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),skin);
+  ear.position.set(ex,3.54,.05);ear.scale.set(.55,1,.8);porter.add(ear);});
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.45,.48,.32,16),red);
+ cap.position.set(-1.52,3.99,.03);cap.rotation.x=-.05;porter.add(cap);
+ porter.add(box(.9,.12,.9,gold,-1.52,3.85,.03));                     // cap band on forehead
+ const brim=box(.58,.055,.4,black,-1.47,3.82,.46);brim.rotation.x=.14;porter.add(brim);
+ const badge=new THREE.Mesh(new THREE.CircleGeometry(.11,14),E(0xffe9a8,.9));
+ badge.position.set(-1.45,4.0,.5);porter.add(badge);
+ // ARMS: normal length, elbows bent, hands gripping LEFT and RIGHT rails
+ // left shoulder (-1.32,2.98) -> elbow fwd/down -> left rail (-0.70,2.48)
+ carry.add(limb([-1.32,2.98,.1],[-1.48,2.24,.5],.2,red));
+ carry.add(limb([-1.48,2.24,.5],[-.72,2.46,.46],.17,red));
+ // right shoulder (-0.38,2.98) -> elbow bent down mid-glass -> right rail (1.20,2.42)
+ carry.add(limb([-.38,2.98,.1],[.3,2.22,.52],.2,red));
+ carry.add(limb([.3,2.22,.52],[1.16,2.4,.46],.17,red));
+ // gold cuffs at both wrists
+ [[-.82,2.44],[1.04,2.38]].forEach(c=>carry.add(box(.2,.24,.24,gold,c[0],c[1],.47)));
+ const grip=(gx,gy)=>{const g=new THREE.Group();
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),skin);
+  palm.scale.set(.85,1.15,.7);palm.position.set(gx,gy,.36);g.add(palm);
+  for(let i=0;i<4;i++)g.add(box(.085,.3,.085,skin,gx-.12+i*.085,gy+.06,.53));
+  g.add(box(.085,.25,.085,skin,gx+.19,gy-.13,.49));return g};
+ carry.add(grip(-.7,2.48),grip(1.2,2.42));
+ // TORCH CLIPPED to the right rail above the grip: bracket + clamp ring, lens to corridor
+ carry.add(box(.4,.13,.16,gold,1.3,2.96,.32));                       // bracket arm off rail
+ carry.add(box(.16,.44,.16,gold,1.2,2.84,.32));                      // bracket post on rail
+ const torchBody=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.52,12),M(0x8a6d1c,.35,.8));
+ torchBody.position.set(1.44,3.1,.3);torchBody.scale.set(1.15,1.1,1.15);
+ torchBody.rotation.z=1.3;torchBody.rotation.y=-.65;carry.add(torchBody);
+ const clamp=new THREE.Mesh(new THREE.TorusGeometry(.16,.055,8,18),gold);
+ clamp.position.set(1.4,3.08,.32);clamp.rotation.y=1.1;clamp.rotation.x=.3;carry.add(clamp);
+ carry.add(box(.1,.42,.3,gold,1.36,3.1,.3));                         // clamp strap over body
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.12,14),E(0xffe9b0,2.4));
+ lens.position.set(1.64,3.18,.16);lens.scale.set(1.6,1.6,1);lens.rotation.y=1.2;carry.add(lens);
+ /* ===== THE LONG MIRROR: brass frame, tenant only in reflection ===== */
+ mirrorG=new THREE.Group();
+ const glass=new THREE.Mesh(new THREE.PlaneGeometry(1.9,4.56),
+   new THREE.MeshBasicMaterial({map:mirrorTexture(payoff?'payoff':dawn?'cover':'cover')}));
+ glass.position.z=.1;mirrorG.add(glass);
+ const fr=M(0xc9a227,.3,.88),frD=M(0x8a6d1c,.38,.82);
+ mirrorG.add(box(2.24,.34,.2,fr,0,2.45,0),box(2.24,.34,.2,fr,0,-2.45,0),
+             box(.34,5.24,.2,fr,-.95,0,0),box(.34,5.24,.2,fr,.95,0,0));
+ mirrorG.add(box(2.38,.15,.12,frD,0,2.68,-.02),box(2.38,.15,.12,frD,0,-2.68,-.02),
+             box(.15,5.4,.12,frD,-1.13,0,-.02),box(.15,5.4,.12,frD,1.13,0,-.02));
+ // rivets along rails + corner rosettes + crest
+ for(let i=0;i<9;i++){const y=-2.2+i*.55;
+  [-.95,.95].forEach(rx=>{const r=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),gold);
+   r.position.set(rx,y,.13);mirrorG.add(r);});}
+ [[-.95,2.45],[.95,2.45],[-.95,-2.45],[.95,-2.45]].forEach(p=>{
+  const s=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),fr);
+  s.position.set(p[0],p[1],.1);mirrorG.add(s);});
+ const crest=new THREE.Mesh(new THREE.ConeGeometry(.36,.66,8),fr);
+ crest.position.set(0,3.02,0);mirrorG.add(crest);
+ mirrorG.position.set(.25,2.66,-.06);mirrorG.rotation.set(-.04,-.1,-.035);
+ carry.add(mirrorG);
+ carry.traverse(o=>{if(o.isMesh&&o!==shadow)o.castShadow=true});
+ carry.position.set(payoff?.08:-.05,0,payoff?.15:.35);
+ carry.rotation.y=payoff?-.16:-.13;sc.add(carry);
+ // torch cone FROM the hand torch, past the mirror into the empty corridor
+ torchLight=new THREE.SpotLight(0xffc98a,88,26,.27,.62,1.3);
+ torchLight.position.set(1.8,3.2,1.0);torchLight.target.position.set(4.6,.1,-17);
+ torchLight.castShadow=true;sc.add(torchLight,torchLight.target);
+ cone=new THREE.Mesh(new THREE.ConeGeometry(1.55,14,24,1,true),
+   new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
+ cone.position.set(3.2,2.1,-5.0);cone.rotation.x=-Math.PI/2+.08;cone.rotation.z=-.17;sc.add(cone);
+ const dn=300,dp=new Float32Array(dn*3);
+ for(let i=0;i<dn;i++){dp[i*3]=-3+Math.random()*7;dp[i*3+1]=.3+Math.random()*5;dp[i*3+2]=2.5-Math.random()*18;}
+ const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+ dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xffe2ae,size:.05,transparent:true,opacity:.55}));
+ sc.add(dust);
+ return{ren,sc,cam};
+}
+/* ---- horror-hotel objects, no flight instruments ----
+   distance = footprints on the runner · crack = the shard itself ·
+   composure = E. Vane's portrait paling · arms = the key ring ·
+   torch = the oil lamp flame · blind = the hourglass */
+const lampSVG=p=>{const h=8+p*.42,w=5+p*.14;return `<svg width="54" height="54" viewBox="0 0 54 54">
+ <ellipse cx="27" cy="${40-h/2}" rx="${w+7}" ry="${h/2+7}" fill="rgba(255,180,80,.28)"/>
+ <path d="M27 ${40-h} C ${27+w} ${40-h*.55} ${27+w*.7} 38 27 40 C ${27-w*.7} 38 ${27-w} ${40-h*.55} 27 ${40-h} Z" fill="#ffb84d"/>
+ <path d="M27 ${40-h*.62} C ${27+w*.45} ${40-h*.3} 27 39 27 40 C 27 39 ${27-w*.45} ${40-h*.3} 27 ${40-h*.62} Z" fill="#fff3cf"/>
+ <path d="M14 44 Q27 38 40 44 L37 50 Q27 53 17 50 Z" fill="#a87f2c" stroke="#5c430f"/>
+ <path d="M40 44 Q48 42 46 36" fill="none" stroke="#a87f2c" stroke-width="3"/></svg>`};
+const shardSVG=p=>{const n=Math.max(5,Math.round(p/2.2));let lines='';
+ for(let i=0;i<n;i++){const a=i*2.4+.6;lines+=`<path d="M27 30 L${27+20*Math.cos(a)} ${30+18*Math.sin(a)}" stroke="#ffffff" stroke-width="2"/>`;}
+ return `<svg width="54" height="54" viewBox="0 0 54 54">
+ <path d="M27 3 L46 16 L42 48 L14 50 L8 18 Z" fill="#9fb6c4" stroke="#c9a227" stroke-width="2.5"/>
+ <path d="M27 3 L46 16 L42 48 L14 50 L8 18 Z" fill="rgba(20,30,45,.18)"/>${lines}
+ <circle cx="27" cy="30" r="2.4" fill="#fff"/></svg>`};
+const portraitSVG=p=>{const pale=Math.min(1,Math.max(0,(100-p)/55));
+ return `<svg width="54" height="54" viewBox="0 0 54 54">
+ <ellipse cx="27" cy="27" rx="19" ry="24" fill="#241703" stroke="#c9a227" stroke-width="3"/>
+ <ellipse cx="27" cy="27" rx="15" ry="20" fill="#3a2c18"/>
+ <circle cx="27" cy="22" r="8" fill="rgb(${Math.round(232-40*pale)},${Math.round(190-60*pale)},${Math.round(150-30*pale)})"/>
+ <path d="M18 17 Q27 9 36 17 L36 13 Q27 7 18 13 Z" fill="#7d1620"/>
+ <circle cx="24" cy="22" r="1.3" fill="#241703"/><circle cx="30" cy="22" r="1.3" fill="#241703"/>
+ <path d="M24 28 Q27 26.5 30 28" stroke="#7d1620" fill="none" stroke-width="1.4"/>
+ <path d="M16 44 Q27 33 38 44 L38 47 L16 47 Z" fill="#7d1620"/></svg>`};
+const keysSVG=n=>{let k='';for(let i=0;i<4;i++){const a=-.7+i*.45,x=27+15*Math.sin(a),y=20+15*Math.cos(a);
+ k+=`<g transform="rotate(${a*40} ${x} ${y})"><circle cx="${x}" cy="${y}" r="4.5" fill="none" stroke="#e8c96a" stroke-width="2.6"/><path d="M${x} ${y+4} L${x} ${y+15} M${x} ${y+11} L${x+5} ${y+11} M${x} ${y+15} L${x+5} ${y+15}" stroke="#e8c96a" stroke-width="2.6"/></g>`;}
+ return `<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="17" r="11" fill="none" stroke="#c9a227" stroke-width="3"/>${k}
+ <text x="27" y="53" text-anchor="middle" font-size="10" font-weight="900" fill="#c9a86a">${n} CROSSED</text></svg>`};
+const glassSVG=s=>{const f=Math.min(1,s/3);
+ return `<svg width="54" height="54" viewBox="0 0 54 54">
+ <path d="M16 5 L38 5 L29 26 L38 47 L16 47 L25 26 Z" fill="rgba(220,235,245,.16)" stroke="#c9a227" stroke-width="2.2"/>
+ <path d="M19 ${12+f*10} L35 ${12+f*10} L29 25 L25 25 Z" fill="#e8dcc0"/>
+ <path d="M22 44 L27 ${34+f*8} L32 44 Z" fill="#e8dcc0"/>
+ <path d="M14 5 L40 5 M14 47 L40 47" stroke="#8a651f" stroke-width="3.5"/></svg>`};
+const printsSVG=()=>`<svg width="54" height="54" viewBox="0 0 54 54" fill="#f0e2c0">
+ <g transform="rotate(-14 18 20)"><ellipse cx="18" cy="17" rx="5" ry="10"/><ellipse cx="18" cy="31" rx="4" ry="4.5"/></g>
+ <g transform="rotate(12 37 34)" opacity=".55"><ellipse cx="37" cy="31" rx="5" ry="10"/><ellipse cx="37" cy="45" rx="4" ry="4.5"/></g></svg>`;
+const obj=(ico,v,u,cls,cap)=>`<div class="obj"><div class="ico">${ico}</div>
+ <div class="v ${cls}">${v}<small> ${u}</small></div><div class="cap">${cap}</div></div>`;
+const strip=`<div class="strip"><span><b>1,296</b> nights</span><span>·</span><span><b>48</b> rooms</span><span>·</span><span><b>6</b> floors</span><span class="hand" style="text-transform:none;letter-spacing:0;font-size:15px">walk backward, eyes on the glass</span><span>1 / 2 — your hand</span></div>`;
+const tray=(d,c,comp,arms,torch,blind,crossed)=>`<div class="tray">
+ ${obj(printsSVG(),d,'m','warn','Her footprints')}
+ ${obj(shardSVG(c),c,'%','warn','The crack itself')}
+ ${obj(portraitSVG(comp),comp,'','','E. Vane, paling')}
+ ${obj(keysSVG(crossed),arms,'%','','Arms · key ring')}
+ ${obj(lampSVG(torch),torch,'%','','Oil lamp')}
+ ${obj(glassSVG(blind),blind,'s','good','Blind · hourglass')}
+</div>`;
+const runner=(m,left)=>`<div class="paper runner"><span class="pin"></span>
+ <div class="lab" style="text-align:center">Her footprints on the runner — she moves only unwatched</div>
+ <div class="carpet"><svg width="100%" height="34" viewBox="0 0 410 34" preserveAspectRatio="none">
+   ${[30,85,140,195,250,305,360].map((x,i)=>`<g transform="translate(${x} 17) rotate(${i%2?18:-18})" fill="rgba(246,236,210,.75)"><ellipse cx="0" cy="-4" rx="4.5" ry="8"/><ellipse cx="0" cy="8" rx="3.4" ry="3.6"/></g>`).join('')}
+   <g transform="translate(${left*4.1} 17) rotate(-10)" fill="#fff"><ellipse cx="0" cy="-5" rx="6" ry="10.5"/><ellipse cx="0" cy="10" rx="4.4" ry="4.6"/></g></svg></div>
+ <div class="ends"><span>Shoulder · 0 m</span><span>she stands <b>${m} m</b> back</span><span>Room 414 · 36 m</span></div></div>`;
+function hudCover(){
+ hud.innerHTML=`
+ <div class="paper title"><span class="pin"></span>
+  <div class="plate lab" style="color:#241703">Hotel Vane · Est. 1911 · Night 814</div>
+  <h1 class="disp" style="margin-top:8px">The Long<br><span>Mirror</span></h1>
+  <div class="rule"></div>
+  <div class="thesis">Her face is at your shoulder.<br><span>The corridor is empty.</span></div>
+  <div class="sub hand">The Tenant checked in in 1911. She never checked out.</div></div>
+ ${runner(21,58)}
+ <div class="paper notes"><span class="pin"></span>
+  <div class="lab">Porter's note, pinned</div>
+  <div class="row hand"><span><span class="tickmark">✓</span>Watched — she breathes on the glass</span><span class="ink">held</span></div>
+  <div class="row hand"><span><span class="tickmark">!</span>Crack creeping, corner first</span><span class="ink" id="crackRead">6%</span></div>
+  <div class="row hand"><span><span class="tickmark">→</span>Stair door behind me</span><span class="ink">18 m</span></div>
+  <div class="row hand"><span><span class="tickmark">✓</span>Lamp trimmed, cone lit</span><span class="ink">43%</span></div></div>
+ <div class="paper call"><span class="pin"></span>
+  <div class="lab">Room card — E. Vane, night porter</div>
+  <h2 class="disp">How do you cross?</h2>
+  <div class="opt sel"><div class="seal">1</div><div><h3 class="disp">Keep watching</h3>
+   <p>Walk backward, eyes on hers. She holds at <b>21 m</b>, but her face presses closer to the glass every room — crack <span class="bad">+6% a room</span>. At 100% it shatters, and she steps out.</p></div></div>
+  <div class="opt"><div class="seal">2</div><div><h3 class="disp">Turn and run</h3>
+   <p>Fast, and you can see the stair door. But blind <b>1.5 s</b> she closes <span class="bad">18 m</span> — and her handprint fogs <span class="bad">your side of the glass</span>.</p></div></div></div>
+ <div class="paper speech"><span class="pin"></span>
+  <p class="hand">"Don't blink, sir. She counts your blinks. I can hear her breathing through the glass."</p>
+  <div class="who">— E. Vane, night porter</div></div>
+ <div class="tag" style="left:706px;top:168px"><span class="t1">THE TENANT</span><small>breathing on the glass</small></div>
+ <div class="world" style="left:916px;top:478px">Corridor: empty<small>no one there</small></div>
+ ${tray('<span id="gDist">21</span>','<span id="gCrack">6</span>',78,61,43,'0.0',0)}${strip}`;
+}
+function hudPayoff(){
+ hud.innerHTML=`
+ <div class="paper title" style="width:344px"><span class="pin"></span>
+  <div class="plate lab" style="color:#241703">Floor 4 · Room 411 · 3 crossed</div>
+  <h1 class="disp" style="font-size:37px;margin-top:8px">The Long <span>Mirror</span></h1>
+  <div class="rule"></div>
+  <div class="thesis" style="font-size:21px">Her breath is on your side now.<br><span>It still holds.</span></div></div>
+ <div class="plaque plate"><div class="p1">Held in glass ×8</div>
+  <div class="p2">watched the whole way — she never moved · blind 0.4 s · crack 12% · held at 9 m</div></div>
+ <div class="paper call"><span class="pin"></span>
+  <div class="lab">Room card — the crack is running</div>
+  <h2 class="disp">One more room?</h2>
+  <div class="opt sel"><div class="seal">1</div><div><h3 class="disp">Keep watching</h3>
+   <p>Cross Room 411 backward, her palm against yours through the glass. Crack <b>12% → 18%</b>, arms <span class="bad">44% → 26%</span>. She stays at <b>9 m</b>.</p></div></div>
+  <div class="opt"><div class="seal">2</div><div><h3 class="disp">Turn and run</h3>
+   <p>Blind <b>0.8 s</b> to the stair door — she closes <span class="bad">9.6 m</span>. From 9 m, that is <span class="bad">past you</span>.</p></div></div></div>
+ <div class="paper speech"><span class="pin"></span>
+  <p class="hand">"Steady. Steady. Pictures don't breathe. Pictures don't breathe."</p>
+  <div class="who">— E. Vane, night porter</div></div>
+ <div class="tag" style="left:748px;top:336px"><span class="t1">HER HAND — INSIDE</span><small>print fogging your side</small></div>
+ ${tray(9,12,71,44,38,'0.4',3)}${strip}`;
+}
+function hudRegister(){
+ /* pre-crossing: 21 m, crack 6%, composure 78, blind 0.0 s */
+ let rooms='';
+ for(let f=0;f<6;f++)for(let r=0;r<8;r++){const i=f*8+r,n=(6-f)*100+7+r;
+  const cls=i===23?'sel':(i===30||i===33||i===41)?'awake':i<30?'done':i>43?'lock':'';
+  const s=i===23?'tenant awake':cls==='awake'?'stirring':cls==='done'?'quiet':cls==='lock'?'sealed':'unchecked';
+  rooms+=`<div class="pigeon ${cls}"><div class="n">${n}</div><div class="keyico">${cls==='lock'?'✕':'⚷'}</div><div class="s">${s}</div></div>`;}
+ hud.innerHTML=`<div class="book">
+ <div class="head"><h1>The Long <span>Mirror</span> · Guest Register</h1>
+  <span class="stamp">Floor 4 tonight</span>
+  <div class="totals"><b>29</b> of 48 rooms quiet · <b>186</b> credits · Night <b>814</b></div></div>
+ <div style="display:flex;gap:18px;padding:16px 20px 0">
+  <div class="page" style="width:288px;flex:0 0 288px"><div class="lab">The hotel, floor by floor</div>
+   ${[6,5,4,3,2,1].map(f=>`<div class="floorrow">
+     <span class="fn disp">Floor ${f}</span>
+     <span class="fs">${f===4?'tenant awake · 414':'eight rooms quiet'}</span>
+     <span>${f===4?'<span class="stamp" style="font-size:12px;padding:1px 6px">21 m</span>':'<span class="hand" style="color:#7d1620;font-weight:900">✓ signed</span>'}</span></div>`).join('')}
+   <p class="hand" style="font-size:16px;margin-top:9px;color:#5a431c">"She only moves in the glass, and only while nobody looks. Last porter blinked at Room 408. We found his keys. Not him."</p>
+   <div class="lab" style="margin-top:8px">E. Vane · night porter, 31 years</div>
+   <div style="margin-top:12px;border:2px solid #7d1620;padding:10px 12px;background:rgba(125,22,32,.06)">
+    <div class="lab" style="color:#7d1620">The Tenant — before the crossing</div>
+    <div class="disp" style="font-size:25px;line-height:1.1;margin-top:4px;padding-left:4px">Frozen in the glass</div>
+    <p class="hand" style="font-size:16px;color:#5a431c;margin-top:4px">She stands <b>21 m</b> back, face to the glass · crack <b>6%</b> · composure <b>78</b> · blind <b>0.0 s</b>. The glass is already fogged. Keep it that way.</p>
+    <div style="position:relative;height:26px;margin-top:10px;background:repeating-linear-gradient(90deg,#5c1016 0 22px,#6d1620 22px 44px);border-top:2.5px solid #c9a227;border-bottom:2.5px solid #c9a227">
+     <svg style="position:absolute;left:56%;top:1px" width="20" height="24" viewBox="0 0 20 24"><g transform="translate(10 12) rotate(-10)" fill="#fff"><ellipse cx="0" cy="-4" rx="4.6" ry="7.5"/><ellipse cx="0" cy="7" rx="3.4" ry="3.4"/></g></svg></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.1em;color:#5a431c;margin-top:3px;text-transform:uppercase"><span style="white-space:nowrap">Shoulder 0 m</span><span style="white-space:nowrap">Room 414 · 36 m</span></div>
+   </div></div>
+  <div class="page" style="flex:1"><div class="lab">Key cabinet — 48 rooms · 6 floors · one tenant · prime suspect Room 414</div>
+   <div class="cabinet">${rooms}</div>
+   <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:800;letter-spacing:.12em;font-size:14px;text-transform:uppercase;white-space:nowrap">
+    <span>1,296 nights</span><span>48 rooms</span><span>6 floors</span><span style="color:#7d1620">crack 6% · composure 78</span></div>
+   <p class="hand" style="font-size:16.5px;color:#5a431c;margin-top:12px">Keys hang quiet for 29 rooms. Three stir — check before dusk. Four are sealed: do not open. One tenant wakes one room a night; tonight the register points at <b>414</b>.</p>
+   <p class="hand" style="font-size:17px;color:#2b1d0e;margin-top:8px">Cross it watching, and the other 47 stay quiet. <span class="stamp" style="font-size:12px;margin-left:8px">do not blink</span></p></div>
+  <div class="page" style="width:302px;flex:0 0 302px"><div class="lab">Tonight · Room 414, Floor 4</div>
+   <div class="disp" style="font-size:27px;line-height:1.08;margin-top:3px">Cross to the stair door</div>
+   <p class="hand" style="font-size:16px;color:#5a431c;margin-top:5px">Carry the long mirror backward past three doors. The Tenant starts <b>21 m</b> behind you in the glass, crack at <b>6%</b>, and closes <b>12 m a blind second</b>. Pays <b>40 credits</b>.</p>
+   <div class="lab" style="margin-top:14px">From the workshop shelf — take one</div>
+   <div class="fit sel"><div><h4 class="disp">Re-silver the glass</h4><p>Crack reset 6% → 0%. Lose tonight's first crossing.</p></div><div class="price">380</div></div>
+   <div class="fit"><div><h4 class="disp">Brass brace</h4><p>Crack spreads half as fast. Mirror +4 kg, arms drain faster.</p></div><div class="price">140</div></div>
+   <div class="fit"><div><h4 class="disp">Carry it cracked</h4><p>Keep the night. Crack +6% a room, from 6%.</p></div><div class="price">0</div></div>
+   <div class="bell plate" style="margin-top:14px">🔔 Ring to begin · Enter</div></div>
+ </div>
+ <div class="strip" style="position:absolute"><span><b>29/48</b> rooms quiet</span><span class="hand" style="text-transform:none;letter-spacing:0;font-size:15px">the Tenant wakes one room a night</span><span>blind 3 s = she is behind you</span></div>
+ </div>`;
+}
+function hudGrade(){
+ /* 750 + 750×8 − 380 − 200 = 6,170 */
+ hud.innerHTML=`<div class="book">
+ <div class="head"><h1>The Long <span>Mirror</span> · Night Entry</h1>
+  <span class="stamp">Escaped · dawn</span>
+  <div class="totals">Grade <b>A−</b> · Score <b>6,170</b> · Held at <b>9 m</b></div></div>
+ <div style="display:flex;gap:20px;padding:14px 22px 0">
+  <div class="page ledger" style="width:372px;flex:0 0 372px"><div class="lab">Entered in the register, dawn</div>
+   <div style="display:flex;gap:16px;align-items:flex-start;margin-top:8px"><div class="grade">A−</div>
+    <div><div class="disp" style="font-size:23px;line-height:1.12">Like a picture.<br>She never moved.</div>
+    <div style="font-size:20px;color:#a87f2c;letter-spacing:4px">★★★</div>
+    <p class="hand" style="font-size:16px;color:#5a431c">Escaped at dawn. The mirror is cracked — 12% — and her handprint is still fogged on my side. It has not faded.</p></div></div>
+   <div style="margin-top:14px">
+   ${[['Crossing complete','+750'],['Held in glass ×8 · 750 × 8','= 6,000'],['Re-silver the crack','−380'],['Night lost to workshop','−200'],['Total · 750 + 6,000 − 380 − 200','6,170']].map((r,i)=>
+    `<div class="row ${i===4?'total':''}"><span class="${i===4?'':'hand'}">${r[0]}</span><span class="disp">${r[1]}</span></div>`).join('')}
+   </div>
+   <div class="lab" style="margin-top:12px">What you don't fix, you carry tomorrow</div>
+   <div class="fit sel"><div><h4 class="disp">1 · Re-silver the glass</h4><p>380 credits, lose a night. Crack 12% → 0%.</p></div><div class="price">380</div></div>
+   <div class="fit"><div><h4 class="disp">2 · Carry it cracked</h4><p>Keep the night. Crack spreads +6% a room, from 12%.</p></div><div class="price">0</div></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:18px;min-width:0">
+   <div class="photo" style="height:252px">
+    <div class="tape" style="left:36px;top:-12px;transform:rotate(-7deg)"></div>
+    <div class="tape" style="right:36px;top:-12px;transform:rotate(6deg)"></div>
+    <div id="gradeScene" style="position:absolute;left:10px;right:10px;top:10px;bottom:34px;overflow:hidden"></div>
+    <div class="cap">the stair door at dawn — her print still on the glass</div>
+   </div>
+   <div class="page" style="padding-top:10px"><div class="lab">Traced in the register margin — her footprints, and the crack</div>
+    <svg width="100%" height="128" viewBox="0 0 760 158" preserveAspectRatio="none">
+     ${[0,1,2,3].map(i=>`<line x1="30" y1="${30+i*34}" x2="740" y2="${30+i*34}" stroke="rgba(122,90,30,.3)" stroke-width="1"/>`).join('')}
+     <path d="M40,36 L150,44 L240,66 L330,88 L420,102 L520,112 L620,118 L730,122" fill="none" stroke="rgba(43,29,14,.25)" stroke-width="2" stroke-dasharray="2 7"/>
+     ${[[40,36],[150,44],[240,66],[330,88],[420,102],[520,112],[620,118],[730,122]].map((p,i)=>
+      `<g transform="translate(${p[0]} ${p[1]}) rotate(${i%2?16:-16})" fill="#2b1d0e" opacity="${.35+i*.09}">
+       <ellipse cx="0" cy="-7" rx="7.5" ry="13"/><ellipse cx="0" cy="12" rx="5.5" ry="6"/></g>`).join('')}
+     <path d="M40,140 L150,136 L240,128 L330,118 L420,106 L520,96 L620,86 L730,74" fill="none" stroke="#7d1620" stroke-width="2"/>
+     <path d="M330,118 L352,104 M520,96 L544,84 M620,86 L646,76 M420,106 L438,94" stroke="#7d1620" stroke-width="1.6"/>
+     <text x="44" y="24" font-size="15" font-style="italic" font-weight="700" fill="#2b1d0e">her footprints, closing — 21 m to 9 m held, never nearer</text>
+     <text x="430" y="140" font-size="15" font-style="italic" font-weight="700" fill="#7d1620">the crack, spreading — 6% to 12%</text>
+     <text x="44" y="154" font-size="13" font-style="italic" fill="#5a431c">blind 0.4 s in all · held in glass ×8</text>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:13.5px;font-style:italic;color:#5a431c">
+     <span>Room 414, dusk</span><span>Room 411 — her hand</span><span>Room 408</span><span>stair door, dawn</span></div>
+    <p class="hand" style="font-size:17.5px;margin-top:8px;color:#2b1d0e">Lesson: spread the weight, never the gaze. "Pictures don't breathe. She does." — E. Vane</p>
+   </div>
+  </div>
+ </div>
+ <div class="strip" style="position:absolute"><span><b>29/48</b> rooms quiet</span><span>composure 71 · lamp 38% · arms 44%</span><span class="hand" style="text-transform:none;letter-spacing:0;font-size:15px">next crossing at dusk</span></div>
+ </div>`;
+}
+const {ren,sc,cam}=buildScene();
+if(SHOT==='payoff')hudPayoff();else if(SHOT==='register')hudRegister();
+else if(SHOT==='grade'){hudGrade();const gs=document.getElementById('gradeScene');
+ gs.appendChild(ren.domElement);ren.setSize(800,218,false);
+ ren.domElement.style.width='100%';ren.domElement.style.height='100%';
+ cam.aspect=800/218;cam.position.set(1.5,2.7,8.6);cam.lookAt(-.5,2.35,-5);cam.updateProjectionMatrix();}
+else hudCover();
+const keys={};let last=performance.now(),t0=last;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+ if(e.key==='1')state.watching=true;if(e.key==='2')state.watching=false;});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const carryBase={x:SHOT==='payoff'?-.7:-.28,z:SHOT==='payoff'?1.5:.5,ry:SHOT==='payoff'?-.22:-.17};
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+ const run=keys['shift']||!state.watching;
+ if(keys['a'])state.px=Math.max(-1.6,state.px-dt*1.6);
+ if(keys['d'])state.px=Math.min(1.6,state.px+dt*1.6);
+ if(keys['w'])state.pz=Math.max(-6,state.pz-dt*(run?3.2:1.1));
+ if(keys['s'])state.pz=Math.min(2,state.pz+dt*1.4);
+ if(SHOT==='cover'||SHOT==='payoff'){
+  if(run&&state.dist>0){state.blind+=dt;state.dist=Math.max(0,state.dist-12*dt);}
+  else if(state.watching){state.crack=Math.min(100,state.crack+dt*.35);state.arms=Math.max(0,state.arms-dt*1.1);}
+ }
+ const bob=Math.abs(Math.sin(t*5.2))*.05;
+ carry.position.x=carryBase.x+state.px*.55+Math.sin(t*31)*.007+Math.sin(t*47)*.004;
+ carry.position.y=bob;carry.position.z=carryBase.z+state.pz*.5;
+ carry.rotation.y=carryBase.ry+(run?.7:0)+Math.sin(t*1.3)*.015;
+ mirrorG.rotation.z=-.035+Math.sin(t*1.7)*.01+Math.sin(t*29)*.0035;
+ torchLight.intensity=82+Math.sin(t*23)*9+Math.sin(t*7.3)*11+(Math.sin(t*3.1)>.93?-26:0);
+ cone.material.opacity=.125+Math.sin(t*19)*.02;
+ dust.rotation.y=Math.sin(t*.12)*.03;dust.position.y=Math.sin(t*.4)*.06;
+ const dr=document.getElementById('distRead');if(dr)dr.textContent=Math.round(state.dist)+' M';
+ const gd=document.getElementById('gDist');if(gd)gd.textContent=Math.round(state.dist);
+ const cr=document.getElementById('crackRead');if(cr)cr.textContent=Math.round(state.crack)+'%';
+ const gc=document.getElementById('gCrack');if(gc)gc.textContent=Math.round(state.crack);
+ ren.render(sc,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
