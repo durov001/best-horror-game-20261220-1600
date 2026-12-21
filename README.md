@@ -2,49 +2,41 @@
 [![rank](https://make.fun/badge/best-horror-game-20261220-1600/durov001/best-horror-game-20261220-1600/rank.svg)](https://make.fun/c/best-horror-game-20261220-1600)
 [![reward](https://make.fun/badge/best-horror-game-20261220-1600/durov001/best-horror-game-20261220-1600/reward.svg)](https://make.fun/c/best-horror-game-20261220-1600)
 
-# THE LONG MIRROR: your torch can't show her, it shows the hole she leaves — her face is only in the mirror. HELD IN GLASS x8
+# HOLELIGHT: you can't see it, you see the hole it leaves in your light — 200 nights, 42 kinds, FEAR 81%
 
-**Your torch can't show her. It shows the hole she leaves.**
+**You can't see it. You see the hole it leaves in your light.**
 
 A first-person horror game built for the make.fun bounty
 [Make the best horror game](https://make.fun/bounty/best-horror-game-20261220-1600).
 
-You are E. Vane, night porter of a hotel with 48 rooms on 6 floors.
-Room 414's tenant checked in in 1911. She never checked out.
-She is not in the corridor — the corridor is empty. In your torch
-beam she is only a hole: a person-shaped absence in the light.
-Her face exists in one place only, the little mirror in your
-left hand.
+You work nights in dark houses: shut the valve, read the meter,
+get out by the front door. Something else works the same rooms.
+Your torch cannot show it — where it stands, the light has a
+person-shaped hole in it. In a mirror the hole is closer than
+the room says. As fear rises, holes that are not real appear in
+your light, and you must decide which absence to believe.
 
 ## The dilemma
 
-- **FOCUS** — the narrow beam holds her at 9 m, but the battery
-  drains at 3.2% per second and the mirror cracks +6% per room.
-  At 100% crack she steps out of the glass for good.
-- **WIDE** — you see the whole corridor, but she closes at
-  0.3 m/s through the weak light.
-- **OFF** — she calms and listens, but you are blind, nerve drops,
-  and one blind second is 12 m of her approach. Turn and run for
-  1.5 blind seconds and she closes 18 m, to your shoulder.
-
-Hold her in the glass across three rooms and the night pays out:
-**HELD IN GLASS x8**, decomposed by blind time, crack, distance
-held, and rooms crossed.
+- **HOLD / FOCUS** — keep the hole in the glass on the narrow
+  beam: a sharp edge identifies it, but the battery drains.
+- **WIDE and back away** — you see the room, but it closes
+  through the weak light, listening.
+- **Beam off and stand still** — the dark calms it, but you are
+  blind, and nerve is three hits deep.
 
 ## What's in the frame
 
-- Dark hotel corridors from your own eyes, torch in the foreground,
-  the hole she leaves standing in the beam.
-- A job list (check 414, reach the stair door), a minimap with
-  Room 414 and the exit, and a readout strip: battery, beam,
-  nerve, matches, crack.
-- The hotel register: 48 rooms, 6 floors, 414 awake.
+- Tonight's jobs, a house minimap with valve, meter and exit,
+  and a readout strip: battery, beam, nerve, matches, fear.
+- The hole in the mirror, the hole on the kitchen tile, the
+  hole reaching for the door at FEAR 81%.
 - A death report that maps your route, names what reached you,
   why, and what would have saved you.
 
-1,296 nights. 48 rooms. 6 floors. She counts your blinks.
+200 nights. 42 kinds. Only a closed door holds it.
 
 ## Play
 
 Open `game/index.html` in a desktop browser. No build step, no
-network. Choose FOCUS, WIDE, or OFF and cross the corridor.
+network.

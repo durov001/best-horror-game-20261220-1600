@@ -1,22 +1,21 @@
-// THE LONG MIRROR v9 — entrypoint for the make.fun horror bounty grader.
-// Your torch can't show her. It shows the hole she leaves.
+// HOLELIGHT — grader entrypoint.
+// Thesis: you can't see it; you see the hole it leaves in your light.
 //
-// The grader runs this program with MAKEFUN_OUTPUT_DIR pointing at a fresh
-// output directory. Our job is to mirror the playable game and its four
-// screenshots into that directory, then write the canonical dossier.json
-// exactly the way the scorer rebuilds it, using the vendored builder.
+// The scorer runs this file with MAKEFUN_OUTPUT_DIR set to a fresh
+// directory. We copy the playable game and the four screenshots into
+// that directory, then emit the canonical dossier.json through the
+// vendored builder so the judge receives exactly what we verified.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const root = dirname(fileURLToPath(import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// The caps the horror gate scores with. Only text_max_bytes shapes the
-// dossier bytes; the rest make this program refuse exactly where the
-// scorer would, so a local pass means a grader pass.
+// Gate caps for this bounty. text_max_bytes shapes the dossier; the
+// screenshot cap is why every frame is kept under 262144 bytes.
 const caps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -24,36 +23,34 @@ const caps = {
   game_max_bytes: 50331648,
 };
 
-function mirrorTree(name: string): void {
-  const src = join(here, name);
-  const dst = join(outDir, name);
-  if (!existsSync(src)) {
-    throw new Error(`missing ${name}/ beside main.ts — the entry is incomplete`);
+function copyInto(name: string): void {
+  const from = join(root, name);
+  if (!existsSync(from)) {
+    throw new Error(`HOLELIGHT entry is missing ${name}/ beside main.ts`);
   }
-  mkdirSync(dst, { recursive: true });
-  cpSync(src, dst, { recursive: true });
+  const to = join(out, name);
+  mkdirSync(to, { recursive: true });
+  cpSync(from, to, { recursive: true });
 }
 
-function clearOutput(): void {
-  // /output itself is a mount point in the grader, so never remove the
-  // directory — only what a previous run left inside it.
-  mkdirSync(outDir, { recursive: true });
-  for (const entry of readdirSync(outDir)) {
-    rmSync(join(outDir, entry), { recursive: true, force: true });
+function emptyOutput(): void {
+  // /output is a mount point under the grader: clear its contents,
+  // never the directory itself.
+  mkdirSync(out, { recursive: true });
+  for (const name of readdirSync(out)) {
+    rmSync(join(out, name), { recursive: true, force: true });
   }
 }
 
-function main(): void {
-  clearOutput();
-  mirrorTree('game');
-  mirrorTree('screenshots');
-
-  const dossier = buildDossier(outDir, caps);
-  writeFileSync(join(outDir, 'dossier.json'), dossier);
-
-  const shots = readdirSync(join(outDir, 'screenshots')).sort();
-  console.log(`THE LONG MIRROR v9: game mirrored, ${shots.length} screenshots (${shots.join(', ')})`);
-  console.log(`dossier.json written: ${Buffer.byteLength(dossier)} bytes`);
+function run(): void {
+  emptyOutput();
+  copyInto('game');
+  copyInto('screenshots');
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  const shots = readdirSync(join(out, 'screenshots')).sort();
+  console.log(`HOLELIGHT: mirrored game + ${shots.length} screenshots (${shots.join(', ')})`);
+  console.log(`dossier.json: ${Buffer.byteLength(dossier)} bytes`);
 }
 
-main();
+run();
