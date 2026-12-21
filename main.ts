@@ -1,84 +1,59 @@
-// THE LONG MIRROR — night porter E. Vane carries a full-length brass
-// mirror down a hotel corridor that is, by every honest look, empty.
-// She is only in the glass: her face at his shoulder in the fogged
-// reflection, her breath condensing on the inside of the pane. Keep
-// watching and she holds at 21 m while the crack climbs 6% a room
-// toward the night the glass gives and she steps out. Turn and run
-// and 1.5 blind seconds let her close 18 m, her handprint fogging
-// onto your side of the mirror. This hand-in is the register desk:
-// it checks the four approved frames, mirrors the game and the
-// screenshots into the grader output, and seals them into the
-// canonical dossier so the judge sees the corridor exactly as
-// Vane saw it — empty, except in the glass.
+// THE LONG MIRROR v9 — entrypoint for the make.fun horror bounty grader.
+// Your torch can't show her. It shows the hole she leaves.
+//
+// The grader runs this program with MAKEFUN_OUTPUT_DIR pointing at a fresh
+// output directory. Our job is to mirror the playable game and its four
+// screenshots into that directory, then write the canonical dossier.json
+// exactly the way the scorer rebuilds it, using the vendored builder.
 
-import { buildDossier } from './vendor/makefun-game.ts';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-game.ts';
 
-const root = path.dirname(fileURLToPath(import.meta.url));
-const destination = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-const SHOTS = ['1-cover.jpg', '2-held.jpg', '3-register.jpg', '4-grade.jpg'];
-const SHOT_LIMIT = 262144;
-const DOSSIER_MINIMUM = 250000; // four fogged frames seal well past this
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-function refuse(reason: string): never {
-  throw new Error('longmirror hand-in refused: ' + reason);
-}
-
-const indexPage = path.join(root, 'game', 'index.html');
-if (!fs.existsSync(indexPage)) refuse('game/index.html is not in the repo');
-const indexBytes = fs.statSync(indexPage).size;
-if (indexBytes < 30000) refuse('game/index.html is only ' + indexBytes + ' bytes');
-if (!fs.existsSync(path.join(root, 'game', 'vendor', 'three.min.js'))) {
-  refuse('vendored three.min.js is missing, the corridor would stay black');
-}
-
-const shotDir = path.join(root, 'screenshots');
-const present = fs.readdirSync(shotDir).filter((n) => n.endsWith('.jpg')).sort();
-if (present.join('|') !== SHOTS.join('|')) {
-  refuse('expected shots ' + SHOTS.join(', ') + ' but found ' + present.join(', '));
-}
-const shotSizes = SHOTS.map((name) => {
-  const bytes = fs.statSync(path.join(shotDir, name)).size;
-  if (bytes <= 0 || bytes > SHOT_LIMIT) refuse(name + ' weighs ' + bytes + ' bytes');
-  return bytes;
-});
-
-// The grader output may be a mount: clear its contents one entry at a
-// time and never remove the directory itself.
-fs.mkdirSync(destination, { recursive: true });
-for (const entry of fs.readdirSync(destination)) {
-  fs.rmSync(path.join(destination, entry), { recursive: true, force: true });
-}
-fs.cpSync(path.join(root, 'game'), path.join(destination, 'game'), { recursive: true });
-fs.cpSync(shotDir, path.join(destination, 'screenshots'), { recursive: true });
-
-const sealed = buildDossier(destination, {
+// The caps the horror gate scores with. Only text_max_bytes shapes the
+// dossier bytes; the rest make this program refuse exactly where the
+// scorer would, so a local pass means a grader pass.
+const caps = {
   text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: SHOT_LIMIT },
+  screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
-  game_path_max_bytes: 1000,
-});
-if (sealed.byteLength < DOSSIER_MINIMUM) {
-  refuse('dossier sealed at only ' + sealed.byteLength + ' bytes; frames missing');
-}
-const dossierText = new TextDecoder().decode(sealed);
-if (!dossierText.includes('makefun/dossier/v1')) refuse('dossier schema marker absent');
-const parsedDossier = JSON.parse(dossierText) as {
-  images?: Array<{ base64?: string }>;
 };
-const embeddedCount = (parsedDossier.images ?? []).filter(
-  (img) => (img.base64 ?? '').length > 1000,
-).length;
-if (embeddedCount !== SHOTS.length) {
-  refuse('dossier embeds ' + embeddedCount + ' frames, expected ' + SHOTS.length);
+
+function mirrorTree(name: string): void {
+  const src = join(here, name);
+  const dst = join(outDir, name);
+  if (!existsSync(src)) {
+    throw new Error(`missing ${name}/ beside main.ts — the entry is incomplete`);
+  }
+  mkdirSync(dst, { recursive: true });
+  cpSync(src, dst, { recursive: true });
 }
 
-fs.writeFileSync(path.join(destination, 'dossier.json'), sealed);
-console.log(
-  'longmirror: dossier ' + sealed.byteLength + ' bytes, ' + embeddedCount +
-    ' frames embedded, shots ' + shotSizes.join('+') + ', game ' +
-    indexBytes + ' bytes, written to ' + destination,
-);
+function clearOutput(): void {
+  // /output itself is a mount point in the grader, so never remove the
+  // directory — only what a previous run left inside it.
+  mkdirSync(outDir, { recursive: true });
+  for (const entry of readdirSync(outDir)) {
+    rmSync(join(outDir, entry), { recursive: true, force: true });
+  }
+}
+
+function main(): void {
+  clearOutput();
+  mirrorTree('game');
+  mirrorTree('screenshots');
+
+  const dossier = buildDossier(outDir, caps);
+  writeFileSync(join(outDir, 'dossier.json'), dossier);
+
+  const shots = readdirSync(join(outDir, 'screenshots')).sort();
+  console.log(`THE LONG MIRROR v9: game mirrored, ${shots.length} screenshots (${shots.join(', ')})`);
+  console.log(`dossier.json written: ${Buffer.byteLength(dossier)} bytes`);
+}
+
+main();
